@@ -1,0 +1,53 @@
+{
+  "replications_per_scenario": 30,
+  "horizon_days": 90,
+  "warmup_days": 7,
+  "measurement_days": 83,
+  "base_seed": 20261210,
+  "common_random_numbers": "The same seed is used for each replication index across scenarios, preserving the same generated arrival stream.",
+  "scenario_definitions": {
+    "baseline": {
+      "description": "Reference staffing and ED treatment-place capacity.",
+      "parameters": {}
+    },
+    "extra_triage_nurse": {
+      "description": "Add one triage nurse to both day and night shifts.",
+      "parameters": {
+        "extra_triage_nurses_per_shift": 1
+      }
+    },
+    "fast_track": {
+      "description": "Prioritize eligible Green patients ahead of ordinary Green patients while using existing Green/Yellow doctors and treatment places.",
+      "parameters": {
+        "fast_track_enabled": true,
+        "fast_track_eligible_green_fraction": 0.5
+      },
+      "assumptions": [
+        "50% of Green patients are assumed eligible; this proportion is not supplied by the reference paper.",
+        "Fast-track patients use the existing Green doctors and Green treatment places during the day.",
+        "At night, fast-track and ordinary Green patients use the existing Yellow doctors and Yellow treatment places, following the modeled night-shift arrangement.",
+        "Fast-track patients are prioritized after all Orange and Yellow patients but before ordinary Green patients.",
+        "No additional doctors or treatment places are added; this is a queue-priority intervention."
+      ]
+    },
+    "more_ed_treatment_places": {
+      "description": "Increase ED treatment-place capacity by +5 Orange, +4 Yellow, and +6 Green places (+25% rounded up per selected area).",
+      "parameters": {
+        "treatment_place_additions": {
+          "orange": 5,
+          "yellow": 4,
+          "green": 6
+        }
+      },
+      "resulting_capacities": {
+        "orange": 25,
+        "yellow": 19,
+        "green": 28
+      },
+      "assumptions": [
+        "The scenario increases ED treatment places/cubicles, not inpatient ward beds.",
+        "Doctor staffing remains unchanged."
+      ]
+    }
+  }
+}
