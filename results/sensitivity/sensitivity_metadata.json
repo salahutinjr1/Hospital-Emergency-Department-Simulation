@@ -1,0 +1,193 @@
+{
+  "replications_per_case": 10,
+  "horizon_days": 90,
+  "base_seed": 20261210,
+  "cases": [
+    {
+      "group": "reference",
+      "case": "baseline",
+      "warmup_days": 7,
+      "scenario": {}
+    },
+    {
+      "group": "warmup",
+      "case": "warmup_0d",
+      "warmup_days": 0,
+      "scenario": {}
+    },
+    {
+      "group": "warmup",
+      "case": "warmup_14d",
+      "warmup_days": 14,
+      "scenario": {}
+    },
+    {
+      "group": "arrivals",
+      "case": "arrivals_0.90x",
+      "warmup_days": 7,
+      "scenario": {
+        "arrival_rate_multiplier": 0.9
+      }
+    },
+    {
+      "group": "arrivals",
+      "case": "arrivals_1.10x",
+      "warmup_days": 7,
+      "scenario": {
+        "arrival_rate_multiplier": 1.1
+      }
+    },
+    {
+      "group": "arrivals",
+      "case": "arrivals_1.20x",
+      "warmup_days": 7,
+      "scenario": {
+        "arrival_rate_multiplier": 1.2
+      }
+    },
+    {
+      "group": "treatment_mean",
+      "case": "treat_mean_0.85x",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_mean_minutes_by_priority": {
+          "green": 47.093824999999995,
+          "yellow": 80.166305,
+          "orange": 196.52815999999999
+        }
+      }
+    },
+    {
+      "group": "treatment_mean",
+      "case": "treat_mean_1.15x",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_mean_minutes_by_priority": {
+          "green": 63.715174999999995,
+          "yellow": 108.46029499999999,
+          "orange": 265.89104
+        }
+      }
+    },
+    {
+      "group": "treatment_cv",
+      "case": "treat_cv_0.40",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_time_cv": 0.4
+      }
+    },
+    {
+      "group": "treatment_cv",
+      "case": "treat_cv_1.00",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_time_cv": 1.0
+      }
+    },
+    {
+      "group": "treatment_cv",
+      "case": "treat_cv_1.50",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_time_cv": 1.5
+      }
+    },
+    {
+      "group": "place_blocking_diag",
+      "case": "misc_stay_1.50x",
+      "warmup_days": 7,
+      "scenario": {
+        "miscellaneous_duration_multiplier": 1.5
+      }
+    },
+    {
+      "group": "place_blocking_diag",
+      "case": "misc_stay_2.00x",
+      "warmup_days": 7,
+      "scenario": {
+        "miscellaneous_duration_multiplier": 2.0
+      }
+    },
+    {
+      "group": "staffing",
+      "case": "extra_yellow_doc_all_shifts",
+      "warmup_days": 7,
+      "scenario": {
+        "doctor_additions_day": {
+          "yellow": 1
+        },
+        "doctor_additions_night": {
+          "yellow": 1
+        }
+      }
+    },
+    {
+      "group": "staffing",
+      "case": "extra_green_doc_day",
+      "warmup_days": 7,
+      "scenario": {
+        "doctor_additions_day": {
+          "green": 1
+        }
+      }
+    },
+    {
+      "group": "fast_track_share",
+      "case": "fast_track_25pct",
+      "warmup_days": 7,
+      "scenario": {
+        "fast_track_enabled": true,
+        "fast_track_eligible_green_fraction": 0.25
+      }
+    },
+    {
+      "group": "fast_track_share",
+      "case": "fast_track_50pct",
+      "warmup_days": 7,
+      "scenario": {
+        "fast_track_enabled": true,
+        "fast_track_eligible_green_fraction": 0.5
+      }
+    },
+    {
+      "group": "fast_track_share",
+      "case": "fast_track_75pct",
+      "warmup_days": 7,
+      "scenario": {
+        "fast_track_enabled": true,
+        "fast_track_eligible_green_fraction": 0.75
+      }
+    },
+    {
+      "group": "treatment_places",
+      "case": "places_yellow_plus_4",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_place_additions": {
+          "yellow": 4
+        }
+      }
+    },
+    {
+      "group": "treatment_places",
+      "case": "places_yellow_plus_8",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_place_additions": {
+          "yellow": 8
+        }
+      }
+    },
+    {
+      "group": "treatment_places",
+      "case": "places_green_plus_6",
+      "warmup_days": 7,
+      "scenario": {
+        "treatment_place_additions": {
+          "green": 6
+        }
+      }
+    }
+  ]
+}
