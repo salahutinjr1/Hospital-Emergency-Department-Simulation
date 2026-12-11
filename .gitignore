@@ -1,0 +1,19 @@
+# Virtual environment & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# IDE / OS / tooling artifacts
+.github/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local scratch & interactive dashboard test outputs
+results/dashboard_runs/
+results/smoke_run.json
+results/repro_check_*.json
+results/baseline_calibrated_replication_001.json
+ed_sim_project_submission.zip
