@@ -1,0 +1,45 @@
+{
+  "method": "aggregate calibration using published medical-staff utilization targets",
+  "status": "provisional calibrated estimates; not raw observed treatment-time distributions",
+  "assumptions": {
+    "doctor_allocation_fraction": "mean first-intervention fraction + second-intervention fraction",
+    "mean_first_intervention_fraction": 0.1583333333,
+    "second_intervention_fraction": 0.05,
+    "total_doctor_allocation_fraction": 0.2083333333,
+    "treatment_time_cv": 0.6,
+    "green_night_patients_use_yellow_team": true,
+    "staffing_hours_per_day": {
+      "green": 24,
+      "yellow": 60,
+      "orange": 48
+    }
+  },
+  "published_utilization_targets": {
+    "green": 0.70,
+    "yellow": 0.74,
+    "orange": 0.34
+  },
+  "arrival_volume_by_priority_and_shift_per_day": {
+    "green_day": 87.3285714,
+    "green_night": 27.1571429,
+    "yellow_all_shifts": 119.6285714,
+    "orange_all_shifts": 20.3285714
+  },
+  "calibrated_total_treatment_time_mean_minutes": {
+    "green": 55.4045,
+    "yellow": 94.3133,
+    "orange": 231.2096
+  },
+  "derivation": {
+    "green": "0.70 * (2 day doctors * 12 hours * 60) / (green day arrivals * 0.2083333)",
+    "orange": "0.34 * (2 day + 2 night doctors) * 12 hours * 60 / (orange daily arrivals * 0.2083333)",
+    "yellow": "[0.74 * (3 day + 2 night doctors) * 12 hours * 60 - green night arrivals * green mean * 0.2083333] / [yellow daily arrivals * 0.2083333]"
+  },
+  "limitations": [
+    "This calibration uses aggregate utilization targets, not the unavailable patient-level treatment durations.",
+    "The CV of 0.60 remains an assumption.",
+    "The calibration does not guarantee that waiting times or queue lengths will match the published values.",
+    "The derived means must be evaluated against waiting-time targets and may require revisiting model logic and assumptions.",
+    "These are calibrated estimates, not measured hospital parameters."
+  ]
+}

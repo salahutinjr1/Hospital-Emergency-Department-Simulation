@@ -1,0 +1,100 @@
+{
+  "time_unit": "minutes",
+  "arrival_process": {
+    "model": "piecewise-constant nonhomogeneous Poisson process",
+    "source_file": "data/raw/arrival_rates.csv",
+    "rate_unit": "patients/hour",
+    "rate_index": ["weekday", "hour", "priority"],
+    "hourly_generation": "For each weekday-hour-priority segment, sample N ~ Poisson(lambda). Conditional on N, place N arrival times independently and uniformly within that hour.",
+    "weekly_cycle": "Repeat the 7-day arrival profile. Start the 90-day simulation at Monday 00:00 as a documented calendar alignment assumption.",
+    "priority_marking": "The arrival stream determines a latent priority category that is revealed at triage completion without secondary resampling.",
+    "empirical_fit_status": "The paper uses a Poisson arrival assumption and publishes hourly average rates. Raw arrival timestamps/count series are unavailable, so an independent Poisson goodness-of-fit test cannot be performed from the article alone."
+  },
+  "registration_time": {
+    "distribution": "Uniform",
+    "parameters_minutes": {"minimum": 3.0, "maximum": 5.0},
+    "mean_minutes": 4.0,
+    "standard_deviation_minutes": 0.57735,
+    "source": "Reference authors' observations over three days; fitted conservatively to Uniform(3,5), Figure 7 / Section 3.2.",
+    "empirical_fit_status": "Published fit; underlying observations are not supplied, so no independent KS/AD test can be reproduced."
+  },
+  "triage_time": {
+    "distribution": "Lognormal",
+    "parameters": {"mu_log_seconds": 4.58096, "sigma_log_seconds": 0.554615},
+    "sampling": "Sample seconds with LogNormal(mu=4.58096, sigma=0.554615), then divide by 60 for simulation minutes.",
+    "derived_statistics": {
+      "median_seconds": 97.6081,
+      "mean_seconds": 113.8360,
+      "mean_minutes": 1.89727,
+      "standard_deviation_seconds": 68.3162,
+      "95th_percentile_seconds": 243.0387
+    },
+    "parameter_interpretation": "Treat the two published values as the underlying normal parameters for ln(duration in seconds). This interpretation yields plausible triage durations; the paper's wording is not perfectly explicit.",
+    "source": "Figure 8 / Section 3.3; authors report maximum-likelihood fitting and a good probability-plot fit.",
+    "empirical_fit_status": "Author-reported graphical fit; original triage observations are unavailable for an independent goodness-of-fit test."
+  },
+  "total_treatment_time": {
+    "distribution": "Lognormal",
+    "parameters": {"mean_minutes": 60.0, "coefficient_of_variation": 0.6, "mu_log_minutes": 3.94060221, "sigma_log_minutes": 0.55451303},
+    "sampling": "Sample total minutes with LogNormal(mu=3.94060221, sigma=0.55451303).",
+    "derived_statistics": {
+      "mean_minutes": 60.0,
+      "median_minutes": 51.4496,
+      "standard_deviation_minutes": 36.0,
+      "95th_percentile_minutes": 128.0851
+    },
+    "status": "PROVISIONAL ASSUMPTION, not a measured or published general hospital parameter.",
+    "reason": "The reference paper fits diagnosis- and priority-specific treatment-time distributions, but the full parameter set and raw data are not available. The paper's single printed diagnosis example is not representative of all patients."
+  },
+  "treatment_stage_allocation": {
+    "first_intervention_fraction": {
+      "distribution": "Triangular",
+      "minimum": 0.125,
+      "mode": 0.15,
+      "maximum": 0.2,
+      "mean_fraction": 0.1583333,
+      "expected_duration_minutes_under_60_min_mean": 9.5,
+      "status": "Assumption correcting the reference paper's invalid printed order (minimum 0.15, mode 0.125, maximum 0.20)."
+    },
+    "second_intervention_fraction": {
+      "distribution": "Constant",
+      "fraction": 0.05,
+      "expected_duration_minutes_under_60_min_mean": 3.0,
+      "source": "Reference paper's generic treatment-flow parameterization."
+    },
+    "miscellaneous_actions_fraction": {
+      "formula": "1 - first_intervention_fraction - 0.05",
+      "expected_fraction": 0.7916667,
+      "expected_duration_minutes_under_60_min_mean": 47.5
+    },
+    "duration_conservation": "first_intervention + miscellaneous_actions + second_intervention must equal the sampled total treatment time for every patient."
+  },
+  "nonrandom_configuration": {
+    "day_shift": "09:00-21:00",
+    "night_shift": "21:00-09:00",
+    "registration_staff": {"day": 2, "night": 1},
+    "triage_nurses": {"day": 3, "night": 1},
+    "treatment_places": {"green": 22, "yellow": 15, "orange": 20},
+    "doctors": {
+      "day": {"green": 2, "yellow": 3, "orange": 2},
+      "night": {"green": 0, "yellow": 2, "orange": 2}
+    },
+    "queue_priority": ["orange", "yellow", "green"],
+    "within_priority_discipline": "FIFO"
+  },
+  "goodness_of_fit_policy": {
+    "empirical_rule": "Synthetic-sample KS tests verify generator implementation only and are not reported as empirical goodness-of-fit to hospital observations.",
+    "available_evidence": [
+      "Registration Uniform(3,5): published author fit based on three days of observations; histogram is shown, but raw sample unavailable.",
+      "Triage Lognormal: published maximum-likelihood fit and probability plot; raw sample unavailable.",
+      "Arrival process: published hourly average rates and Poisson modeling assumption; raw arrival time series unavailable."
+    ],
+    "not_empirically_testable_from_current_sources": [
+      "Independent Poisson goodness-of-fit for arrivals",
+      "Independent Uniform goodness-of-fit for registration",
+      "Independent Lognormal goodness-of-fit for triage",
+      "General treatment-time distribution"
+    ],
+    "prototype_sampler_check": "A seeded synthetic-sample KS test may be used to check that our Python random generators reproduce the specified theoretical distributions. This is an implementation check only, not evidence that the distributions fit real hospital data."
+  }
+}

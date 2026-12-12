@@ -1,0 +1,176 @@
+{
+  "project": "Hospital Emergency Department Discrete-Event Simulation",
+  "reference_case": {
+    "title": "Modeling, Assessment and Design of an Emergency Department of a Public Hospital through Discrete-Event Simulation",
+    "authors": "Castanheira-Pinto et al.",
+    "journal": "Applied Sciences",
+    "year": 2021,
+    "volume": 11,
+    "article": 805,
+    "doi": "10.3390/app11020805",
+    "hospital": "Public hospital in northern Portugal",
+    "data_note": "The paper reports analysis of 92,978 ED admissions from 2018, but the underlying patient-level records are not provided as a downloadable dataset. Published figures, parameters, and summary KPIs are used."
+  },
+  "simulation_requirements": {
+    "duration_days": 90,
+    "hours_per_day": 24,
+    "duration_hours": 2160,
+    "replications_per_scenario": 30,
+    "time_unit_in_engine": "minutes"
+  },
+  "arrival_process": {
+    "type": "three independent time-inhomogeneous Poisson streams",
+    "rate_file": "data/raw/arrival_rates.csv",
+    "rate_unit": "patients per hour",
+    "time_resolution": "weekday and hour of day",
+    "source": "Figure 6, page 8 of Castanheira-Pinto et al. (2021)",
+    "digitization": "Rates visually digitized from the published plots and rounded to 0.1 patient/hour; these are estimates, not the original raw counts.",
+    "priority_handling": "The arrival stream carries a latent modeled category (Orange, Yellow, or Green) that is revealed when triage completes without resampling priority.",
+    "data_quality_checks": {
+      "rows": 168,
+      "expected_rows": 168,
+      "missing_values": 0,
+      "negative_rates": 0,
+      "daily_average_total_arrivals_from_rates": 254.4429,
+      "reference_2018_admissions": 92978,
+      "reference_average_admissions_per_day": 254.7342,
+      "note": "The digitized weekly average is close to the paper's annual daily average. This is a consistency check, not independent validation of every plotted point."
+    },
+    "status": "usable published-figure estimates; retain digitization limitation"
+  },
+  "priority_categories": {
+    "published_percentages": {
+      "orange": 8.2,
+      "yellow": 46.9,
+      "green": 41.2,
+      "blue": 3.5,
+      "red": 0.2
+    },
+    "modeled_categories": {
+      "orange": 0.082164,
+      "yellow": 0.469940,
+      "green_including_blue": 0.447896
+    },
+    "handling": "Red is excluded and Blue is combined with Green, consistent with the reference model's shared-resource treatment. These proportions are used as a cross-check, not to resample class after triage, because Figure 6 already supplies class-specific arrival rates.",
+    "status": "published proportions; normalized over modeled categories"
+  },
+  "registration": {
+    "duration_distribution": "uniform",
+    "minimum_minutes": 3,
+    "maximum_minutes": 5,
+    "source": "Authors' direct observations on three different days; Figure 7 and Section 3.2",
+    "staffing": {
+      "day_09_00_to_21_00": 2,
+      "night_21_00_to_09_00": 1
+    },
+    "status": "published / observed by reference authors"
+  },
+  "triage": {
+    "duration_distribution": "lognormal",
+    "log_mean_parameter": 4.58096,
+    "log_standard_deviation_parameter": 0.554615,
+    "sampling_unit": "seconds",
+    "python_sampling": "rng.lognormal(mean=4.58096, sigma=0.554615)",
+    "implied_arithmetic_mean_seconds": 113.836,
+    "implied_arithmetic_mean_minutes": 1.8973,
+    "parameter_interpretation_note": "The paper labels 4.58096 and 0.554615 as the lognormal mean and deviation. They are interpreted here as the underlying normal parameters for ln(duration in seconds), since this produces plausible triage durations; raw observations are unavailable.",
+    "staffing": {
+      "day_09_00_to_21_00": 3,
+      "night_21_00_to_09_00": 1
+    },
+    "source": "Figure 8 and Section 3.3",
+    "status": "published fitted parameters; parameterization interpretation documented"
+  },
+  "treatment_areas": {
+    "places": {
+      "green": 22,
+      "yellow": 15,
+      "orange": 20
+    },
+    "doctors": {
+      "day_09_00_to_21_00": {
+        "green": 2,
+        "yellow": 3,
+        "orange": 2
+      },
+      "night_21_00_to_09_00": {
+        "green": 0,
+        "yellow": 2,
+        "orange": 2
+      }
+    },
+    "night_routing": "Green/Blue patients are routed to the Yellow treatment area because no Green/Blue physician team is available at night.",
+    "entry_rule": "A patient needs both an eligible doctor and an available treatment place to begin the modeled treatment process.",
+    "source": "Reference paper's staffing and treatment-area description",
+    "status": "published configuration"
+  },
+  "treatment_time": {
+    "total_duration_distribution": "lognormal",
+    "assumed_arithmetic_mean_minutes": 60.0,
+    "assumed_coefficient_of_variation": 0.6,
+    "log_mean_minutes": 3.94060221,
+    "log_standard_deviation": 0.55451303,
+    "python_sampling": "rng.lognormal(mean=3.94060221, sigma=0.55451303)",
+    "first_intervention_fraction": {
+      "distribution": "triangular",
+      "minimum": 0.125,
+      "mode": 0.15,
+      "maximum": 0.20,
+      "status": "assumption: reordered into a mathematically valid triangular distribution; reference paper prints minimum 15%, mode 12.5%, maximum 20%, which is invalid"
+    },
+    "second_intervention_fraction": 0.05,
+    "miscellaneous_actions_fraction": "1 - first_intervention_fraction - 0.05",
+    "resource_logic": "Doctor occupied during first and second interventions; patient occupies the ED treatment place throughout the total modeled treatment duration.",
+    "critical_note": "The 60-minute mean and 0.60 CV are provisional modeling assumptions, not measured or published general treatment-time parameters. The reference paper uses diagnosis- and priority-specific fitted distributions for the total time from first intervention to medical discharge; only one diagnosis-specific example is printed in the article. The 13/12/69-minute values in Table 2 are takt times (mean interarrival times to treatment areas), NOT treatment service durations.",
+    "status": "modeling assumption evaluated via sensitivity analysis"
+  },
+  "model_boundary": {
+    "included": [
+      "Arrival to ED",
+      "Registration",
+      "Triage and modeled priority reveal",
+      "Priority-based waiting queues",
+      "ED treatment places / cubicles",
+      "Eligible physician teams and shift schedules",
+      "First medical intervention",
+      "Miscellaneous treatment-room actions",
+      "Second medical intervention",
+      "Exit from the modeled ED treatment area"
+    ],
+    "excluded": [
+      "Inpatient ward beds and boarding after an admission decision",
+      "Discharge-versus-inpatient-admission outcome probability",
+      "Diagnosis-specific pathways",
+      "Ambulance arrivals and transfers"
+    ],
+    "bed_capacity_interpretation": "The capacity experiment will change ED treatment places/cubicles (the modeled beds), not downstream inpatient ward beds. Bed utilization means ED treatment-place occupancy.",
+    "length_of_stay_definition": "Time from ED registration completion to exit from the modeled ED treatment area; it is not whole-hospital length of stay.",
+    "reason_for_exclusions": "The selected reference material does not provide sufficient data to parameterize inpatient admission probability, boarding, or ward-bed occupancy credibly."
+  },
+  "published_baseline_comparison_targets": {
+    "mean_wait_to_first_medical_observation_minutes": {
+      "green": 74.0,
+      "yellow": 162.0,
+      "orange": 8.6
+    },
+    "mean_patients_waiting_for_first_medical_observation": {
+      "green": 2.8,
+      "yellow": 10.0,
+      "orange": 0.11
+    },
+    "medical_staff_utilization_percent": {
+      "green": 70.0,
+      "yellow": 74.0,
+      "orange": 34.0
+    },
+    "note": "Comparison targets reported in the reference paper; they are not guaranteed simulation outputs."
+  },
+  "known_limitations": [
+    "Hourly arrival rates are digitized estimates from Figure 6, not raw patient-level arrival records.",
+    "Triage lognormal parameters are interpreted as log-space parameters for duration in seconds; the paper wording is not explicit.",
+    "The general treatment-time distribution is unavailable in the source paper; a calibrated lognormal assumption is used in the model.",
+    "The reference paper's printed triangular first-intervention parameters are internally inconsistent; the model uses an explicitly documented valid correction assumption.",
+    "Inpatient admission, boarding, and ward-bed occupancy are outside the model boundary.",
+    "Validation can compare published aggregate KPIs but cannot reproduce patient-level validation without the original hospital database."
+  ]
+}
