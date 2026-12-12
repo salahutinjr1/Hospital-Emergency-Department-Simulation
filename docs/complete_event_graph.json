@@ -1,0 +1,286 @@
+{
+  "model": {
+    "name": "Emergency Department DES",
+    "formalism": "Event Graph / next-event simulation",
+    "time_unit": "minutes",
+    "horizon_days": 90,
+    "horizon_minutes": 129600,
+    "replications": 30,
+    "boundary": {
+      "included": [
+        "arrival",
+        "registration",
+        "triage",
+        "priority queues",
+        "treatment places",
+        "doctors",
+        "first intervention",
+        "miscellaneous actions",
+        "second intervention",
+        "medical discharge from ED treatment room",
+        "shift changes"
+      ],
+      "excluded": [
+        "inpatient bed occupancy",
+        "boarding",
+        "home-discharge versus inpatient-admission outcome",
+        "diagnosis-specific treatment pathways",
+        "detailed lab/imaging"
+      ]
+    }
+  },
+  "arrival_interpretation": {
+    "method": "priority-specific piecewise Poisson streams from Figure 6",
+    "priority_is_hidden_until_triage_completion": true,
+    "hidden_field": "model_priority",
+    "triage_completion_reveals_hidden_priority": true,
+    "note": "Priority is assigned once from the Figure 6 arrival streams rather than resampled after triage."
+  },
+  "events": [
+    {
+      "id": "E1",
+      "name": "patient_arrival",
+      "condition": "scheduled arrival before horizon",
+      "actions": [
+        "create patient ID",
+        "record arrival time",
+        "store hidden model_priority",
+        "enqueue registration FIFO",
+        "schedule next arrival using correct weekday/hour rate",
+        "start registration if admin available"
+      ]
+    },
+    {
+      "id": "E2",
+      "name": "registration_start",
+      "condition": "registration queue nonempty AND admin staff available",
+      "actions": [
+        "dequeue oldest patient",
+        "allocate admin staff",
+        "record start",
+        "sample Uniform(3,5) minutes",
+        "schedule E3"
+      ]
+    },
+    {
+      "id": "E3",
+      "name": "registration_complete",
+      "condition": "scheduled completion",
+      "actions": [
+        "record end",
+        "release admin staff",
+        "enqueue triage FIFO",
+        "start triage if nurse available",
+        "start next registration if possible"
+      ]
+    },
+    {
+      "id": "E4",
+      "name": "triage_start",
+      "condition": "triage queue nonempty AND triage nurse available",
+      "actions": [
+        "dequeue FIFO",
+        "allocate nurse",
+        "record start",
+        "sample Lognormal(4.58096,0.554615) seconds and convert to minutes",
+        "schedule E5"
+      ]
+    },
+    {
+      "id": "E5",
+      "name": "triage_complete_priority_reveal",
+      "condition": "scheduled completion",
+      "actions": [
+        "release nurse",
+        "record end",
+        "reveal hidden model_priority",
+        "route patient to Orange/Yellow/Green queue; Green to Yellow area at night",
+        "attempt treatment start",
+        "start next triage if possible"
+      ]
+    },
+    {
+      "id": "E6",
+      "name": "treatment_start_first_intervention",
+      "condition": "eligible doctor AND treatment place both available",
+      "selection": "Orange > Yellow > Green; FIFO within priority; Green uses Yellow team at night",
+      "actions": [
+        "allocate treatment place",
+        "allocate eligible doctor",
+        "record treatment entry and first intervention start",
+        "sample total treatment duration from provisional lognormal mean 60 min CV 0.60",
+        "sample first intervention fraction Triangular(0.125,0.15,0.20)",
+        "schedule E7"
+      ]
+    },
+    {
+      "id": "E7",
+      "name": "first_intervention_complete",
+      "condition": "scheduled completion",
+      "actions": [
+        "release doctor",
+        "record end",
+        "keep treatment place occupied",
+        "schedule second intervention readiness after miscellaneous-actions duration",
+        "attempt another first intervention if doctor capacity available"
+      ]
+    },
+    {
+      "id": "E8",
+      "name": "second_intervention_ready_and_start",
+      "condition": "patient ready AND eligible doctor available",
+      "selection": "second-intervention queue takes priority over first-intervention requests; FIFO among second-intervention requests",
+      "actions": [
+        "enqueue on readiness",
+        "allocate doctor when available",
+        "record start",
+        "schedule E9 after 5% of total treatment duration"
+      ]
+    },
+    {
+      "id": "E9",
+      "name": "second_intervention_complete",
+      "condition": "scheduled completion",
+      "actions": [
+        "release doctor",
+        "record end",
+        "trigger E10 medical discharge",
+        "serve another second-intervention request before first-intervention requests"
+      ]
+    },
+    {
+      "id": "E10",
+      "name": "medical_discharge_from_treatment_room",
+      "condition": "second intervention completed",
+      "actions": [
+        "record discharge",
+        "release treatment place",
+        "calculate treatment-room length of stay",
+        "mark exit from modeled treatment room",
+        "attempt next eligible treatment start"
+      ]
+    },
+    {
+      "id": "E11",
+      "name": "shift_change",
+      "times": [
+        "09:00",
+        "21:00"
+      ],
+      "actions": [
+        "update resource capacities",
+        "do not interrupt active services",
+        "prevent new starts above reduced capacity",
+        "start waiting work if capacity increases",
+        "re-evaluate all queues"
+      ]
+    }
+  ],
+  "resources": {
+    "administrative_staff": {
+      "day_09_21": 2,
+      "night_21_09": 1
+    },
+    "triage_nurses": {
+      "day_09_21": 3,
+      "night_21_09": 1
+    },
+    "orange_doctors": {
+      "day_09_21": 2,
+      "night_21_09": 2
+    },
+    "yellow_doctors": {
+      "day_09_21": 3,
+      "night_21_09": 2
+    },
+    "green_doctors": {
+      "day_09_21": 2,
+      "night_21_09": 0
+    },
+    "treatment_places": {
+      "orange": 20,
+      "yellow": 15,
+      "green": 22
+    }
+  },
+  "distributions": {
+    "registration_duration_minutes": {
+      "type": "uniform",
+      "low": 3,
+      "high": 5,
+      "source_status": "published"
+    },
+    "triage_duration_seconds": {
+      "type": "lognormal",
+      "mu": 4.58096,
+      "sigma": 0.554615,
+      "source_status": "published MLE fit (interpreted in ln(seconds))"
+    },
+    "total_treatment_room_duration_minutes": {
+      "type": "lognormal",
+      "mean": 60,
+      "coefficient_of_variation": 0.6,
+      "source_status": "provisional assumption"
+    },
+    "first_intervention_fraction": {
+      "type": "triangular",
+      "low": 0.125,
+      "mode": 0.15,
+      "high": 0.2,
+      "source_status": "provisional correction assumption"
+    },
+    "second_intervention_fraction": {
+      "type": "fixed_fraction",
+      "fraction": 0.05,
+      "source_status": "paper describes 5%"
+    },
+    "miscellaneous_fraction": {
+      "type": "remainder",
+      "formula": "1 - first_intervention_fraction - second_intervention_fraction"
+    }
+  },
+  "queue_policies": {
+    "registration": "FIFO",
+    "triage": "FIFO",
+    "first_intervention": "Orange > Yellow > Green; FIFO within each priority",
+    "second_intervention": "second intervention requests before first intervention requests; FIFO within second-intervention queue"
+  },
+  "metrics": [
+    "waiting time to first medical observation by priority",
+    "average queue length by priority",
+    "registration waiting time",
+    "triage waiting time",
+    "treatment-room length of stay",
+    "doctor utilization by team and shift",
+    "triage nurse utilization",
+    "administrative staff utilization",
+    "treatment-place utilization by room",
+    "completed patients and patients remaining at horizon"
+  ],
+  "scenarios": [
+    "baseline",
+    "one additional triage nurse",
+    "fast-track stream for defined eligible Green patients",
+    "increased treatment-place capacity"
+  ],
+  "verification_requirements": [
+    "no stage starts before predecessor completes",
+    "resource cannot serve multiple patients simultaneously",
+    "resource occupancy cannot exceed effective capacity",
+    "registration durations remain 3 to 5 minutes",
+    "each patient is routed to exactly one treatment queue",
+    "treatment place remains occupied until medical discharge",
+    "second-intervention requests outrank first-intervention requests for same doctor pool",
+    "shift changes do not interrupt ongoing service",
+    "event times never move backward",
+    "fixed seed reproduces a replication",
+    "events after horizon are not processed"
+  ],
+  "limitations": [
+    "arrival rates are digitized Figure 6 estimates, not raw hospital records",
+    "60-minute mean treatment time and CV 0.60 are assumptions",
+    "first-intervention triangular fraction is a documented correction assumption",
+    "triage parameters are interpreted in ln(seconds)",
+    "inpatient bed capacity cannot be evaluated in this model boundary"
+  ]
+}

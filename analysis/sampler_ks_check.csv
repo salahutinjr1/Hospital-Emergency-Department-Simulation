@@ -1,0 +1,5 @@
+distribution,synthetic_sample_n,seed,ks_D,p_value,interpretation
+registration_uniform_3_5_min,10000,20261210,0.008402976509099713,0.47761573588115247,sampler consistency only; NOT empirical hospital-data goodness-of-fit
+triage_lognormal_seconds,10000,20261210,0.010974353660727854,0.17841906755090864,sampler consistency only; NOT empirical hospital-data goodness-of-fit
+treatment_lognormal_minutes_assumption,10000,20261210,0.005318469711253604,0.9384105146085485,sampler consistency only; NOT empirical hospital-data goodness-of-fit
+first_intervention_fraction_triangular,10000,20261210,0.007497628990220384,0.6247731396467611,sampler consistency only; NOT empirical hospital-data goodness-of-fit
